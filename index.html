@@ -146,6 +146,7 @@ body.app .pad{display:none!important}
 .sk.flash{animation:skf .6s 2}@keyframes skf{50%{background:#ffe27a}}#abBtn{min-height:24px;padding:1px 8px;font-size:12px;background:#e8dcc0}#abBtn.on{background:#7ad07a}.hint .ev{color:#d07a10;font:inherit}
 @media (max-width:900px){#idlg .skg{grid-template-columns:1fr 1fr}}@media (max-width:600px){#idlg .skg{grid-template-columns:1fr}.slb{grid-template-columns:repeat(4,1fr)}}
 @media (max-height:560px){.slb .mini{min-height:24px;font-size:10.5px}#iskl .sk .ds{display:none}#idlg .skg{grid-template-columns:repeat(3,1fr);gap:3px 5px}.slb{margin:0 0 3px}.slb .sbh{display:none}#iskl .sk{padding:2px 7px;line-height:1.18}#iskl .sk .evl{font-size:10.5px}}
+.jrow{justify-content:space-between;align-items:center;flex-wrap:wrap}#jobOk{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.jc.pick{outline:3px solid #e0902a;background:#ffe9b8}
 </style>
 </head>
 <body>
@@ -196,7 +197,7 @@ body.app .pad{display:none!important}
     <p id="jtx"></p>
     <div class="jobs" id="jobs"></div>
     <div id="advBox"></div>
-    <div class="row" style="justify-content:flex-end"><button class="ghost" data-close>닫기 (Esc)</button></div>
+    <div class="row jrow"><span id="jobOk"></span><button class="ghost" data-close>닫기 (Esc)</button></div>
   </div>
   <div class="dlg wide" id="idlg" hidden role="dialog" aria-label="캐릭터 정보">
     <div class="dh"><h3 id="itl">캐릭터 정보</h3><div class="tabs"><button data-tab="skl" class="on">스킬</button><button data-tab="stat">능력치</button><button data-tab="map">사냥터</button></div><button class="ghost x" data-close>닫기 (Esc)</button></div>
@@ -804,7 +805,8 @@ for(const b of document.querySelectorAll('[data-k]')){const k0=b.dataset.k;let k
  b.addEventListener('contextmenu',e=>e.preventDefault())}
 
 // 대화창
-function showDlg(d){paused=1;$(d).hidden=false;$(d).querySelector('[data-close]').focus()}
+let dlgT=0;document.addEventListener('click',e=>{if(performance.now()-dlgT<500&&e.target.closest('#jdlg,#dlg')&&!e.target.closest('[data-close]')){e.stopPropagation();e.preventDefault()}},true);
+function showDlg(d){paused=1;dlgT=performance.now();$(d).hidden=false;$(d).querySelector('[data-close]').focus()}
 function closeDlg(){$('dlg').hidden=$('jdlg').hidden=$('cdlg').hidden=$('idlg').hidden=$('edlg').hidden=true;paused=$('start').hidden?0:1;for(const k in K)K[k]=0;cv.focus()}
 for(const b of document.querySelectorAll('[data-close]'))b.onclick=closeDlg;
 for(const d of document.querySelectorAll('.dlg'))d.addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;for(const t of d.querySelectorAll('[data-tab]'))t.classList.toggle('on',t===b);for(const p of d.querySelectorAll('[data-pane]'))p.hidden=p.dataset.pane!==b.dataset.tab});
@@ -908,10 +910,10 @@ function drawItemDrop(it,x,y){const r=it.it.r,c=RAR[r].c;
  X.drawImage(icoCv(it.it),x-15,y-15,30,30)}
 
 const JK=['warrior','mage','thief','archer'],ro=k=>k==='thief'?'으로':'로';
-$('jobs').innerHTML=JK.map(k=>{const j=JOBS[k];return`<div class="jc"><canvas width="160" height="120" data-prev="${k}"></canvas><b>${j.n}</b><span>${j.desc}</span><small>${j.st}</small><small>1차 스킬: ${SKL[k].filter(s=>s.t===1).map(s=>s.n).join(' · ')}</small><button data-job="${k}">${j.n}${ro(k)} 전직</button></div>`}).join('');
+$('jobs').innerHTML=JK.map(k=>{const j=JOBS[k];return`<div class="jc"><canvas width="160" height="120" data-prev="${k}"></canvas><b>${j.n}</b><span>${j.desc}</span><small>${j.st}</small><small>1차 스킬: ${SKL[k].filter(s=>s.t===1).map(s=>s.n).join(' · ')}</small><button data-job="${k}">${j.n} 고르기</button></div>`}).join('');
 function canAdv(){return S.job!=='beginner'&&S.adv<5&&S.lv>=ADVL[S.adv+1]}
-function renderJob(){const beg=S.job==='beginner',lvOk=S.lv>=ADVL[1],box=$('advBox');$('jobs').hidden=!beg;
- if(beg){$('jtx').textContent=lvOk?'네 가지 길 중 하나를 고르세요. 한 번 고르면 바꿀 수 없어요.':`레벨 10이 되면 1차 전직할 수 있어요. 지금은 Lv.${S.lv}이에요. 미리 둘러보세요!`;
+function renderJob(){const beg=S.job==='beginner',lvOk=S.lv>=ADVL[1],box=$('advBox');$('jobs').hidden=!beg;jobPick=null;showJobPick();
+ if(beg){$('jtx').textContent=lvOk?'네 가지 길 중 하나를 고른 뒤, 아래 「전직하기」를 눌러 확정하세요. 한 번 전직하면 바꿀 수 없어요.':`레벨 10이 되면 1차 전직할 수 있어요. 지금은 Lv.${S.lv}이에요. 미리 둘러보세요!`;
   for(const b of document.querySelectorAll('[data-job]'))b.disabled=!lvOk;box.innerHTML='';return}
  const nx=S.adv+1,path=ADVN[S.job].map((n,i)=>`<span class="${i===S.adv-1?'cur':''}">${i+1}차 ${n}</span>`).join(' → ');
  if(S.adv>=5){$('jtx').textContent='마지막 5차 전직까지 마쳤군요. 이제 당신은 전설이에요!';box.innerHTML=`<div class="path">${path}</div>`;return}
@@ -921,8 +923,13 @@ function renderJob(){const beg=S.job==='beginner',lvOk=S.lv>=ADVL[1],box=$('advB
  $('advBtn').onclick=advance}
 function advance(){if(!canAdv())return;S.adv++;fixS();fillSlots();for(const sk of SKL[S.job])if(sk.t===S.adv&&sk.ty==='atk'&&!S.slots.includes(sk.id)){let lo=-1,lt=99;S.slots.forEach((id,i)=>{const d=skDef(id||'');if(d&&d.ty!=='buff'&&d.t<lt){lt=d.t;lo=i}});if(lo>=0&&lt<sk.t)S.slots[lo]=sk.id}S.hp=maxHp();S.mp=maxMp();save();closeDlg();updBtns();
  P.glow=130;txt.push({x:P.x+14,y:P.y-70,s:`${S.adv}차 전직! ${jobName()}`,c:'#ffd84a',life:160,size:34});burst(P.x+14,P.y+10,'#fff2a8',60,8);ring(P.x+14,P.y+23,'#ffd84a',130);say(P.x+14,P.y-110,'K(정보·스킬)에서 새 스킬을 칸에 넣어 보세요','#cfe8ff',18)}
-for(const b of document.querySelectorAll('[data-job]'))b.onclick=()=>{if(S.lv<ADVL[1]||S.job!=='beginner')return;S.job=b.dataset.job;S.adv=1;S.sl={};S.slots=Array(8).fill(null);fixS();if(!S.eq.wpn){S.eq.wpn=mkItem('wpn',Math.min(19,S.lv/10|0),1);recalcEq();say(P.x+14,P.y-90,'전직 기념 무기를 받았어요!','#5ab0ff',20)}S.hp=maxHp();S.mp=maxMp();save();closeDlg();updBtns();
- P.glow=110;txt.push({x:P.x+14,y:P.y-70,s:`${jobName()}${ro(S.job)} 전직했다!`,c:'#ffd84a',life:140,size:34});burst(P.x+14,P.y+10,'#fff2a8',50,7);ring(P.x+14,P.y+23,'#ffd84a',110)};
+let jobPick=null;
+function showJobPick(){for(const c of document.querySelectorAll('#jobs .jc'))c.classList.toggle('pick',c.querySelector('[data-job]').dataset.job===jobPick);
+ $('jobOk').innerHTML=jobPick?`<span><b>${JOBS[jobPick].n}</b>${jobPick==="thief"?"을":"를"} 골랐어요.</span> <button id="jobGo">${JOBS[jobPick].n}${ro(jobPick)} 전직하기</button> <button class="ghost mini" id="jobNo">다시 고르기</button>`:'';
+ if(jobPick){$('jobGo').onclick=()=>doJob(jobPick);$('jobNo').onclick=()=>{jobPick=null;showJobPick()}}}
+for(const b of document.querySelectorAll('[data-job]'))b.onclick=()=>{if(S.lv<ADVL[1]||S.job!=='beginner')return;jobPick=b.dataset.job;showJobPick()};
+function doJob(k){if(S.lv<ADVL[1]||S.job!=='beginner')return;jobPick=null;$('jobOk').innerHTML='';S.job=k;S.adv=1;S.sl={};S.slots=Array(8).fill(null);fixS();if(!S.eq.wpn){S.eq.wpn=mkItem('wpn',Math.min(19,S.lv/10|0),1);recalcEq();say(P.x+14,P.y-90,'전직 기념 무기를 받았어요!','#5ab0ff',20)}S.hp=maxHp();S.mp=maxMp();save();closeDlg();updBtns();
+ P.glow=110;txt.push({x:P.x+14,y:P.y-70,s:`${jobName()}${ro(S.job)} 전직했다!`,c:'#ffd84a',life:140,size:34});burst(P.x+14,P.y+10,'#fff2a8',50,7);ring(P.x+14,P.y+23,'#ffd84a',110)}
 $('codeBtn').onclick=()=>{const{at,...b}=S;$('codeOut').value='LEAF1.'+btoa(JSON.stringify(b));$('codeIn').value='';$('codeMsg').textContent='';showDlg('cdlg')};
 $('codeCopy').onclick=()=>{const t=$('codeOut');t.select();navigator.clipboard?.writeText(t.value).then(()=>$('codeMsg').textContent='복사했어요!',()=>$('codeMsg').textContent='코드를 길게 눌러 직접 복사해 주세요.')};
 $('codeLoad').onclick=()=>{try{const v=$('codeIn').value.trim();if(!v.startsWith('LEAF1.'))throw 0;const d=JSON.parse(atob(v.slice(6)));

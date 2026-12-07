@@ -582,12 +582,12 @@ MAPORD.splice(0,MAPORD.length,'field','forest','mush','canyon','desert','crystal
 // ── 맵 지형: 언덕(hills), 사냥 명당(farm), 내리막(descent), 탑(tower)
 const LAY={
  hills:{w:3200,pl:[[640,360,440,1],[1380,370,180,1],[1560,300,560,1],[2120,375,110,1],[2500,350,420,1],[760,250,240],[1700,140,300],[1880,40,300],[2600,240,260],[300,300,200]],
-  lad:[[1850,140,300],[1950,40,140],[2700,240,350]],g:[[380,630,1],[1090,1370,2],[2240,2490,2],[2930,3100,1]],p:[[0,2],[2,1],[4,1],[5,1],[6,1],[7,1],[8,1],[9,1]],boss:{g:[2240,2495]},pin:[70,GY],pout:[3150,GY],deco:[]},
+  lad:[[1850,140,300],[1950,40,140],[2700,240,350],[400,300,GY]],g:[[380,630,1],[1090,1370,2],[2240,2490,2],[2930,3100,1]],p:[[0,2],[2,1],[4,1],[5,1],[6,1],[7,1],[8,1],[9,1]],boss:{g:[2240,2495]},pin:[70,GY],pout:[3150,GY],deco:[]},
  farm:{w:3400,pl:[[250,330,200],[1300,320,300],[1900,190,900],[2900,300,260],[700,230,260]],
-  lad:[[1450,320,GY],[2740,190,GY]],g:[[480,1150,7],[1760,2600,5]],p:[[2,6,1900,2560],[0,1],[3,1],[4,1]],boss:{g:[2650,3250]},pin:[70,GY],pout:[3350,GY],
+  lad:[[1450,320,GY],[2740,190,GY],[3030,300,GY],[830,230,GY]],g:[[480,1150,7],[1760,2600,5]],p:[[2,6,1900,2560],[0,1],[3,1],[4,1]],boss:{g:[2650,3250]},pin:[70,GY],pout:[3350,GY],
   deco:[['fence',1158,GY],['sign',1250,GY,'◀ 사냥 명당'],['fence',2568,190],['sign',2660,190,'◀ 사냥 명당'],['fence',1752,GY],['sign',1660,GY,'사냥 명당 ▶']]},
  descent:{w:3200,pl:[[0,60,520,1],[620,170,280],[980,270,320],[1300,350,500,1],[1900,250,260],[2250,160,280],[2600,330,360,1],[1450,220,240]],
-  lad:[[512,60,GY],[2030,250,GY],[2350,160,GY]],g:[[530,1290,3],[1810,2590,3],[2970,3100,1]],p:[[0,1],[1,1],[2,1],[3,1],[4,1],[5,1],[6,1],[7,1]],boss:{g:[1810,2590]},pin:[70,60],pout:[3150,GY],deco:[]},
+  lad:[[512,60,GY],[2030,250,GY],[2350,160,GY],[760,170,GY],[1570,220,350]],g:[[530,1290,3],[1810,2590,3],[2970,3100,1]],p:[[0,1],[1,1],[2,1],[3,1],[4,1],[5,1],[6,1],[7,1]],boss:{g:[1810,2590]},pin:[70,60],pout:[3150,GY],deco:[]},
  tower:{w:2400,pl:[[300,330,1000],[1000,210,1100],[300,90,1000],[1000,-30,1100],[300,-150,1000],[700,-270,1400]],
   lad:[[1050,330,GY],[1250,210,330],[1050,90,210],[1250,-30,90],[1050,-150,-30],[1250,-270,-150]],g:[[400,2300,3]],p:[[0,2],[1,2],[2,2],[3,2],[4,2]],boss:{p:5},pin:[70,GY],pout:[2000,-270],deco:[['sign',160,GY,'▲ 사다리로 꼭대기까지!']]}};
 const OLDPOOL={field:[['slime','sprout',mkMon('fieldX','shroom','꼬마 버섯',4,0)],null],forest:[['stump','wisp',mkMon('forestX','bat','숲 박쥐',12,0),'sprout'],'boss'],canyon:[['golem','lizard',mkMon('canyonX','boar','붉은 멧돼지',34,0)],'lavagiant'],frost:[['yeti','icesprite',mkMon('frostX','jelly','얼음 해파리',63,180)],'frostqueen'],sky:[['guardian','stormbird',mkMon('skyX','ghost','하늘 망령',104,0)],'dragon']};
@@ -942,7 +942,7 @@ function spawnMon(s){const d=MT[s.el?eliteKey(s.t):s.t];let x,y,minX,maxX;const 
  if(s.p!=null){const p=M.plats[s.p];minX=s.lo??p.x;maxX=s.hi??p.x+p.w;x=s.boss||s.x==null?(minX+maxX)/2-d.w/2:clamp(s.x,minX,maxX-d.w);y=p.y-d.h-fy}
  else{minX=s.lo??(d.boss?s.x-480:Math.max(380,s.x-260));maxX=s.hi??Math.min(M.w-160,s.x+260);if(maxX-minX<d.w+10){const c=(minX+maxX)/2;minX=c-d.w/2-5;maxX=c+d.w/2+5}x=clamp(s.x,minX,maxX-d.w);y=GY-d.h-fy}
  return{s,d,x,y,w:d.w,h:d.h,base:y,vx:0,vy:0,hp:d.hp,dir:Math.random()<.5?-1:1,minX,maxX,hurt:0,flash:0,dead:0,resp:0,t:Math.random()*200|0,showHp:0,air:0,slow:0,pull:null,ph:Math.random()*6}}
-function load(id,tx,ty){cur=id;M=MAPS[id];if(tx==null){tx=M.pin[0]+(M.pin[0]<M.w/2?80:-110);ty=M.pin[1]}mons=M.spawns.map(spawnMon);drops=[];proj=[];fx=[];sums=[];timers=[];esh=[];warn=[];P.dash=0;P.x=tx;P.y=(ty??GY)-P.h;P.vx=P.vy=0;P.climb=null;cam=clamp(tx-W/2,0,M.w-W);camY=clamp(P.y+P.h-340,M.camTop||0,0);
+function load(id,tx,ty){cur=id;M=MAPS[id];M._vt=[];M._vt0=typeof tick==='number'?tick:0;if(tx==null){tx=M.pin[0]+(M.pin[0]<M.w/2?80:-110);ty=M.pin[1]}mons=M.spawns.map(spawnMon);drops=[];proj=[];fx=[];sums=[];timers=[];esh=[];warn=[];P.dash=0;P.x=tx;P.y=(ty??GY)-P.h;P.vx=P.vy=0;P.climb=null;cam=clamp(tx-W/2,0,M.w-W);camY=clamp(P.y+P.h-340,M.camTop||0,0);
  txt.push({x:tx,y:GY-100,s:M.name,c:'#fff',life:110,size:30})}
 function say(x,y,s,c,size=22){txt.push({x,y,s,c,life:60,size})}
 function burst(x,y,c,n=10,sp=4){for(let i=0;i<n;i++)fx.push({x,y,vx:rnd(-sp,sp),vy:rnd(-sp,sp*.4),life:rnd(20,40),c,r:rnd(2,4)})}
@@ -954,7 +954,7 @@ function gainExp(n){if(S.lv>=MAXLV){S.exp=0;return}S.exp+=n;let up=0;while(S.lv<
   else if(canAdv())say(P.x+14,P.y-80,`세라에게 가면 ${S.adv+1}차 전직할 수 있어요!`,'#9ff58a',20);
   else say(P.x+14,P.y-80,'스킬 포인트 +1 (K: 정보·스킬)','#cfe8ff',18);save()}}
 function hurtPlayer(dmg,fromX){if(P.inv||P.dead)return;dmg=Math.max(1,Math.round(dmg*100/(100+defense())*rnd(.9,1.1)));S.hp-=dmg;P.inv=70;P.stag=20;sfx('hurt');
- P.climb=null;P.vx=(P.x+14<fromX?-1:1)*5;P.vy=-5;P.on=0;say(P.x+14,P.y-16,dmg.toLocaleString(),'#ff6b6b',24);
+ if(!P.climb){P.vx=(P.x+14<fromX?-1:1)*5;P.vy=-5;P.on=0}say(P.x+14,P.y-16,dmg.toLocaleString(),'#ff6b6b',24);
  if(S.hp<=0){S.hp=0;P.dead=150;P.auto=0}}
 function dmgMon(m,mult,o={}){if(m.dead)return;const crit=o.crit||Math.random()<critRate(),dmg=Math.round(power()*mult*rnd(.85,1.15)*(crit?critDmg():1));
  m.hp-=dmg;m.flash=6;m.sq=10;{const ls=bsum('ls');if(ls>0&&!P.dead)S.hp=Math.min(maxHp(),S.hp+Math.max(1,Math.round(Math.min(dmg*ls,maxHp()*.015))))}m.showHp=200;if(!m.d.boss){m.hurt=14;m.vx=(o.kb||4)*(m.x+m.w/2>=P.x+14?1:-1)}
@@ -1264,22 +1264,58 @@ function bossShot(m,cx){const d=m.d,x=m.x+m.w/2,y=m.y+m.h*.35,ang=Math.atan2(P.y
  for(let i=0;i<n;i++){const a=ang+(i-(n-1)/2)*spr;esh.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:170,dmg:d.atk*.7,k:d.shot,r:d.shot==='breath'?12:9})}}
 // 자동사냥
 const flyOff=m=>m.d.fly?(m.d.boss?70:34):0;
+// 자동사냥 길찾기: 발판·사다리 그래프
+function navG(){if(M._nav&&M._navP===M.plats)return M._nav;const G=[],fl=M.plats.filter(p=>p.fill).map(p=>[p.x,p.x+p.w]).sort((a,b)=>a[0]-b[0]);
+ let x=0;for(const[f0,f1]of fl){if(f0>x+8)G.push({x0:x,x1:f0,y:GY,g:1});x=Math.max(x,f1)}if(x<M.w-8)G.push({x0:x,x1:M.w,y:GY,g:1});
+ M.plats.forEach((p,i)=>G.push({x0:p.x,x1:p.x+p.w,y:p.y,f:p.fill,pi:i}));G.forEach((s,i)=>{s.i=i;s.E=[]});
+ const at=(x,y)=>G.find(s=>Math.abs(s.y-y)<6&&x>=s.x0-14&&x<=s.x1+14),below=(x,y)=>{let b=null;for(const s of G)if(s.y>y+2&&x>=s.x0-8&&x<=s.x1+8&&(!b||s.y<b.y))b=s;return b};
+ const air=dh=>{let y=0,v=-12.2,f=0,up=1;for(;f<120;f++){v+=.62;y+=v;if(v>0)up=0;if(!up&&-y<=dh)break}return f*3.5-24};
+ for(const A of G){
+  for(const B of G){const dh=A.y-B.y;if(A===B||dh<=4||dh>112)continue;
+   if(B.f){for(const[px,h]of[[B.x0-18,1],[B.x1+18,-1]])if(px>=A.x0-4&&px<=A.x1+4)A.E.push({to:B,lo:px,hi:px,act:'J',h,c:50})}
+   else{const lo=Math.max(A.x0,B.x0)+16,hi=Math.min(A.x1,B.x1)-16,ag=air(dh);
+    if(lo<=hi)A.E.push({to:B,lo,hi,act:'J',h:0,c:40});
+    else if(B.x0>=A.x1-16&&B.x0-A.x1<ag)A.E.push({to:B,lo:A.x1-4,hi:A.x1-4,act:'J',h:1,c:60});
+    else if(B.x1<=A.x0+16&&A.x0-B.x1<ag)A.E.push({to:B,lo:A.x0+4,hi:A.x0+4,act:'J',h:-1,c:60})}}
+  if(A.g)continue;
+  for(const[ex,h]of[[A.x1-2,1],[A.x0+2,-1]]){const L=below(ex+h*24,A.y);if(L)A.E.push({to:L,lo:ex,hi:ex,act:'W',h,c:30})}
+  if(!A.f){const run={};let cur=null;for(let x=A.x0+16;x<=A.x1-16;x+=8){const L=below(x,A.y);if(!L||L.y-A.y<=72){cur=null;continue}
+    if(cur&&cur.to===L)cur.hi=x;else cur={to:L,lo:x,hi:x};const r=run[L.i];if(!r||r.hi-r.lo<cur.hi-cur.lo)run[L.i]={...cur}}
+   for(const k in run){const r=run[k];A.E.push({to:r.to,lo:r.lo,hi:r.hi,act:'DR',h:0,c:30})}}}
+ for(const L of M.ladders||[]){const b=at(L.x,L.y2),t=at(L.x,L.y1);if(b&&t&&b!==t){const c=(L.y2-L.y1)*1.1+20;b.E.push({to:t,lo:L.x,hi:L.x,act:'U',c});t.E.push({to:b,lo:L.x,hi:L.x,act:'LD',c})}}
+ M._navP=M.plats;return M._nav=G}
+function navAt(x,y){const G=navG();let b=null,bd=1e9;for(const s of G){const d=Math.abs(s.y-y)*4+Math.max(0,s.x0-x,x-s.x1);if(d<bd){bd=d;b=s}}return b}
+function navMS(m){const G=navG();if(m.s.p!=null)return G.find(s=>s.pi===m.s.p);return navAt(m.x+m.w/2,GY)}
+function navPlan(s0,x0){const G=navG(),n=G.length,d=Array(n).fill(1e9),ax=Array(n).fill(0),fe=Array(n).fill(null),dn=Array(n).fill(0);d[s0.i]=0;ax[s0.i]=x0;
+ for(;;){let u=-1;for(let i=0;i<n;i++)if(!dn[i]&&d[i]<1e9&&(u<0||d[i]<d[u]))u=i;if(u<0)break;dn[u]=1;
+  for(const e of G[u].E){const px=clamp(ax[u],e.lo,e.hi),c=d[u]+Math.abs(ax[u]-px)+e.c,v=e.to.i;if(c<d[v]){d[v]=c;ax[v]=clamp(px+(e.h||0)*(e.act==='W'?24:30),e.to.x0,e.to.x1);fe[v]=u===s0.i?e:fe[u]}}}
+ return{d,ax,fe}}
 function autoAI(cx){const a={},rg={warrior:90,beginner:72,thief:64,mage:250,archer:320}[S.job]||72;
  {const ph=S.aph??50,pm=S.apm??30;if(P.potCd)P.potCd--;if(P.potW)P.potW--;const lowH=ph&&S.hp<maxHp()*ph/100,lowM=pm&&S.mp<maxMp()*pm/100;
   if(!P.potCd){if(lowH&&S.hpPot>0)a.p1=1;else if(lowM&&S.mpPot>0)a.p2=1}
   if(!P.potW&&((lowH&&!S.hpPot)||(lowM&&!S.mpPot))){P.potW=600;say(cx,P.y-44,lowH&&!S.hpPot?'빨간 물약이 떨어졌어요!':'파란 물약이 떨어졌어요!','#ffb4a0',20)}}
- const pb=P.y+P.h;let best=null,bs=1e9;
- for(const m of mons){if(m.dead)continue;const mb=m.base+m.h+flyOff(m),dy=pb-mb;if(dy>115)continue;const sc=Math.abs(m.x+m.w/2-cx)+(dy>0?dy*2:-dy*.6);if(sc<bs){bs=sc;best=m}}
- if(P.climb){a.U=1;return a}
-
- if(!best){let tg=null,td=1e9;for(const m of mons)if(!m.dead){const d=Math.abs(m.x-cx)+Math.abs(m.base+m.h-pb)*2;if(d<td){td=d;tg=m}}
-  if(tg&&P.on&&tg.base+tg.h<pb-60){let L=null,ld=1e9;for(const l of M.ladders||[])if(Math.abs(l.y2-pb)<6&&l.y1<pb){const d=Math.abs(l.x-cx);if(d<ld){ld=d;L=l}}
-   if(L){if(Math.abs(L.x-cx)>12)a[L.x>cx?'R':'L']=1;else a.U=1}}
+ if(P.climb){a[P.navLd>0?'D':'U']=1;return a}
+ const pb=P.y+P.h;
+ if(!P.on){if(P.navH&&P.navHt>0){P.navHt--;a[P.navH>0?'R':'L']=1}return a}
+ P.navLd=0;const G=navG(),me=navAt(cx,pb),plan=navPlan(me,cx);if(!P.ban)P.ban=new Map;const vt=M._vt||(M._vt=[]);vt[me.i]=tick;
+ let best=null,bs=1e9,patrol=0;
+ for(const m of mons){if(m.dead||(P.ban.get(m)||0)>tick)continue;const s=navMS(m);if(!s||plan.d[s.i]>=1e9)continue;let c=plan.d[s.i]+Math.abs(plan.ax[s.i]-(m.x+m.w/2))-Math.min(600,(tick-(vt[s.i]??M._vt0))*.25);if(m===P.atg)c=c*.7-60;if(c<bs){bs=c;best=m}}
+ if(!best){for(const m of mons){if(!m.dead)continue;const s=navMS(m);if(!s||plan.d[s.i]>=1e9)continue;const c=m.resp*4+plan.d[s.i];if(c<bs){bs=c;best=m}}patrol=1}
+ if(!best)return a;
+ if(best!==P.atg){P.atg=best;P.atgT=0}else if(!patrol&&++P.atgT>1200){P.ban.set(best,tick+900);P.atg=null}
+ const ts=navMS(best),mx=best.x+best.w/2,dx=mx-cx,adx=Math.abs(dx),mb=best.base+best.h+flyOff(best),same=Math.abs(mb-pb)<60,face=dx>=0?1:-1,reach=rg+best.w/2;
+ if(ts!==me&&!(same&&adx<reach)&&plan.fe[ts.i]){const e=plan.fe[ts.i],px=clamp(cx,e.lo,e.hi),ddx=px-cx;
+  if(e.h?(cx-px)*e.h<-6:Math.abs(ddx)>6)a[ddx>0?'R':'L']=1;
+  else if(e.act==='J'){a.pJ=1;P.navH=e.h;P.navHt=60;if(e.h)a[e.h>0?'R':'L']=1}
+  else if(e.act==='DR'){a.D=1;a.pJ=1;P.navH=0}
+  else if(e.act==='W'){a[e.h>0?'R':'L']=1;P.navH=e.h;P.navHt=40}
+  else if(e.act==='U'){a.U=1;P.navLd=-1}
+  else if(e.act==='LD'){a.D=1;P.navLd=1}
+  if((a.L||a.R)&&!a.pJ){if(Math.abs(P.x-(P.lx??0))<.5){if(++P.stuck>20){a.pJ=1;P.stuck=0}}else P.stuck=0}P.lx=P.x;
   return a}
- const mx=best.x+best.w/2,dx=mx-cx,adx=Math.abs(dx),mb=best.base+best.h+flyOff(best),same=Math.abs(mb-pb)<60,face=dx>=0?1:-1,reach=rg+best.w/2;
+ if(patrol){if(adx>40)a[face>0?'R':'L']=1;return a}
  if(!same||adx>reach*.85)a[face>0?'R':'L']=1;else if(P.dir!==face)a[face>0?'R':'L']=1;
- if(!same&&P.on){if(mb<pb-30&&adx<170)a.pJ=1;else if(mb>pb+30&&pb<GY-1&&adx<220){a.D=1;a.pJ=1}}
- if(same&&adx<reach&&P.dir===face){const ord=[...Array(NSL).keys()].sort((x,y)=>{const a1=skDef(S.slots[x]||''),b1=skDef(S.slots[y]||'');return(b1?b1.t:-1)-(a1?a1.t:-1)});
+ if(same&&adx<reach&&P.dir===face){P.atgT=0;const ord=[...Array(NSL).keys()].sort((x,y)=>{const a1=skDef(S.slots[x]||''),b1=skDef(S.slots[y]||'');return(b1?b1.t:-1)-(a1?a1.t:-1)});
   for(const i of ord){const id=S.slots[i],s=id&&skDef(id);if(!s||P.cds[id]||S.mp<s.mp||s.ty==='move')continue;
    if(s.ty==='buff'&&(S.ab!==0||P.bf[id]||sums.some(x=>x.sid===id)))continue;a['p'+SLC[i]]=1;break}
   if(!P.cd)a.pA=1}
